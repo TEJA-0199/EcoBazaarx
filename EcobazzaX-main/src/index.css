@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    height: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    @apply bg-eco-bg text-eco-primary antialiased;
+  }
+
+  ::selection {
+    background: theme(colors.eco.highlight);
+    color: theme(colors.eco.bg);
+  }
+}
+
+@layer utilities {
+  .tap-highlight-none {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .lift {
+    @apply transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft;
+  }
+
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-eco-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-eco-bg;
+  }
+
+  .eco-progress {
+    @apply h-3 w-full overflow-hidden rounded-full;
+  }
+
+  .eco-progress::-webkit-progress-bar {
+    background-color: rgba(163, 177, 138, 0.45);
+    border-radius: 9999px;
+  }
+
+  .eco-progress--highlight::-webkit-progress-value {
+    background-color: theme(colors.eco.highlight);
+    border-radius: 9999px;
+  }
+
+  .eco-progress--hover::-webkit-progress-value {
+    background-color: theme(colors.eco.hover);
+    border-radius: 9999px;
+  }
+
+  .eco-progress--highlight::-moz-progress-bar {
+    background-color: theme(colors.eco.highlight);
+    border-radius: 9999px;
+  }
+
+  .eco-progress--hover::-moz-progress-bar {
+    background-color: theme(colors.eco.hover);
+    border-radius: 9999px;
+  }
+}

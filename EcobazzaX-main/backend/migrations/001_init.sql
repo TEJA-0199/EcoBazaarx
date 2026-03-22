@@ -1,0 +1,104 @@
+-- Initial schema for EcoBazarX (hardened for production use)
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(191) NOT NULL,
+  email VARCHAR(191) NOT NULL,
+  password_hash VARCHAR(191) NOT NULL,
+  role ENUM('user','admin') NOT NULL DEFAULT 'user',
+  carbon_budget DECIMAL(10,2) NULL,
+  sustainability_streak INT UNSIGNED NOT NULL DEFAULT 0,
+  total_co2_saved DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total_plastic_saved DECIMAL(12,2) NOT NULL DEFAULT 0,
+  eco_points INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_email (email)
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(255) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  image VARCHAR(512) NULL,
+  description TEXT NULL,
+  eco_score ENUM('A','B','C','D','E') NOT NULL DEFAULT 'C',
+  carbon_emission DECIMAL(10,3) NOT NULL DEFAULT 0,
+  carbon_saved DECIMAL(10,3) NOT NULL DEFAULT 0,
+  plastic_saved DECIMAL(10,3) NOT NULL DEFAULT 0,
+  sustainable_alt_id BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_products_category (category),
+  KEY idx_products_eco_score (eco_score),
+  CONSTRAINT fk_products_sustainable_alt
+    FOREIGN KEY (sustainable_alt_id) REFERENCES products (id)
+    ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS carts (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_carts_user_id (user_id),
+  CONSTRAINT fk_carts_user
+    FOREIGN KEY (user_id) REFERENCES users (id)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS cart_items (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  cart_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_cart_items_cart_id (cart_id),
+  KEY idx_cart_items_product_id (product_id),
+  CONSTRAINT fk_cart_items_cart
+    FOREIGN KEY (cart_id) REFERENCES carts (id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_cart_items_product
+    FOREIGN KEY (product_id) REFERENCES products (id)
+    ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  total_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  total_co2_saved DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total_plastic_saved DECIMAL(12,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_orders_user_id (user_id),
+  CONSTRAINT fk_orders_user
+    FOREIGN KEY (user_id) REFERENCES users (id)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  order_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  unit_price DECIMAL(10,2) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_order_items_order_id (order_id),
+  KEY idx_order_items_product_id (product_id),
+  CONSTRAINT fk_order_items_order
+    FOREIGN KEY (order_id) REFERENCES orders (id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_order_items_product
+    FOREIGN KEY (product_id) REFERENCES products (id)
+    ON DELETE RESTRICT
+);
